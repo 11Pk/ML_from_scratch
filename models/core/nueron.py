@@ -23,17 +23,13 @@ class Neuron:
 
         # Weighted sum (matrix multiplication) + bias
         return inputs @ self.weights + self.bias
-
     def backward(self, d_output):
 
-        # Gradient w.r.t weights
-        self.dweights = self.inputs.T @ d_output
+        self.dweights = self.inputs * d_output
 
-        # Gradient w.r.t bias
-        self.dbias = np.sum(d_output)
+        self.dbias = d_output
 
-        # Gradient w.r.t inputs
-        d_inputs = np.outer(d_output, self.weights)
+        d_inputs = self.weights * d_output
 
         return d_inputs
 

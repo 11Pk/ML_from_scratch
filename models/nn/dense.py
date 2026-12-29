@@ -1,38 +1,44 @@
+
 import numpy as np
 
+from core.nueron import Neuron
 
 class Dense:
 
     def __init__(self, input_size, output_size):
-        self.W = np.random.randn(
-            input_size, output_size
-        ) * np.sqrt(2.0 / input_size)
+        # output size specifies the number of neurons in the layer
+        self.neurons = [
+            Neuron(input_size)
+            for _ in range(output_size)
+        ]
 
-        self.b = np.zeros((1, output_size))
+        self.input_size = input_size
+        self.output_size = output_size
 
-        self.input = None
+    def forward(self, inputs):
 
-        self.dW = None
-        self.db = None
+        # Each neuron processes the same input batch
+        outputs = []
 
-    def forward(self, X):
+        for neuron in self.neurons:
+            output = neuron.forward(inputs)
+            outputs.append(output)
 
-        self.input = X
+        
+        return np.array(outputs)
 
-        return X @ self.W + self.b
+    def backward(self, d_output):
 
-    def backward(self, dZ):
+        neuron_gradients = []
 
-        batch_size = self.input.shape[0]
+        for i, neuron in enumerate(self.neurons):
 
-        self.dW = (self.input.T @ dZ) / batch_size
-        self.db = np.sum(dZ, axis=0, keepdims=True) / batch_size
+            d_inputs = neuron.backward(d_output[i])
+            neuron_gradients.append(d_inputs)
 
-        dX = dZ @ self.W.T
-
-        return dX
+        return np.sum(neuron_gradients, axis=0)
 
     def update(self, learning_rate):
 
-        self.W -= learning_rate * self.dW
-        self.b -= learning_rate * self.db
+        for neuron in self.neurons:
+            neuron.update(learning_rate)
