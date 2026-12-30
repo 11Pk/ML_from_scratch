@@ -7,6 +7,7 @@ class Dense:
 
     def __init__(self, input_size, output_size):
         # output size specifies the number of neurons in the layer
+        self.trainable = True
         self.neurons = [
             Neuron(input_size)
             for _ in range(output_size)
@@ -24,8 +25,7 @@ class Dense:
             output = neuron.forward(inputs)
             outputs.append(output)
 
-        
-        return np.array(outputs)
+        return np.stack(outputs, axis=-1)
 
     def backward(self, d_output):
 
@@ -33,7 +33,7 @@ class Dense:
 
         for i, neuron in enumerate(self.neurons):
 
-            d_inputs = neuron.backward(d_output[i])
+            d_inputs = neuron.backward(d_output[..., i])
             neuron_gradients.append(d_inputs)
 
         return np.sum(neuron_gradients, axis=0)

@@ -24,4 +24,6 @@ class Sequential:
     def update(self, learning_rate):
 
         for layer in self.layers:
-            layer.update(learning_rate)
+            if layer.trainable:
+                layer.update(learning_rate)
+            

@@ -25,13 +25,15 @@ class Neuron:
         return inputs @ self.weights + self.bias
     def backward(self, d_output):
 
-        self.dweights = self.inputs * d_output
+        inputs = np.asarray(self.inputs)
+        d_output = np.asarray(d_output)
 
-        self.dbias = d_output
+        self.dweights = inputs.reshape(-1, self.weights.size).T @ d_output.reshape(-1)
+        self.dbias = np.sum(d_output)
 
-        d_inputs = self.weights * d_output
+        d_inputs = np.expand_dims(d_output, axis=-1) * self.weights
 
-        return d_inputs
+        return d_inputs.reshape(inputs.shape)
 
     def update(self, learning_rate):
 
