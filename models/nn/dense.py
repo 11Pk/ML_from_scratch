@@ -1,7 +1,7 @@
 
 import numpy as np
 
-from core.nueron import Neuron
+from ..core.nueron import Neuron
 
 class Dense:
 
